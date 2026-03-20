@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giftsenda — умный подарок</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Serif:ital@0;1&display=swap');
+
+/* ── RESET & TOKENS ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:    #0d0d12;
+  --paper:  #f7f5f0;
+  --warm:   #ede9e0;
+  --accent: #e8431a;
+  --green:  #1a7a4a;
+  --gold:   #c9973a;
+  --muted:  #8a8678;
+  --line:   rgba(13,13,18,0.1);
+  --r:      14px;
+  --font-head: 'Cabinet Grotesk', sans-serif;
+  --font-body: 'Cabinet Grotesk', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── GRAIN ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 20px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0;
+  background: rgba(247,245,240,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 50;
+}
+
+.logo {
+  font-family: var(--font-head);
+  font-weight: 900; font-size: 20px;
+  letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.mode-badge {
+  font-size: 12px; font-weight: 600;
+  padding: 5px 14px; border-radius: 100px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: all 0.3s;
+}
+.mode-badge.live { background: #e8f5ee; border-color: #a8d5bc; color: var(--green); }
+.mode-badge.mock { background: #fff8e8; border-color: #f0d88a; color: var(--gold); }
+
+/* ── HERO ── */
+.hero {
+  max-width: 700px;
+  margin: 60px auto 0;
+  padding: 0 32px;
+  text-align: center;
+}
+
+.hero-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+
+.hero h1 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+  letter-spacing: -1px;
+}
+
+.hero-sub {
+  font-size: 17px; color: var(--muted);
+  line-height: 1.6; max-width: 480px;
+  margin: 0 auto 40px;
+}
+
+/* ── SEARCH CARD ── */
+.search-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 2px 24px rgba(13,13,18,0.06);
+  max-width: 620px;
+  margin: 0 auto 80px;
+}
+
+.platform-tabs {
+  display: flex; gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  color: var(--muted);
+}
+.tab:hover { border-color: rgba(13,13,18,0.2); color: var(--ink); }
+.tab.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+.input-row {
+  display: flex; gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nik-input {
+  flex: 1;
+  background: var(--warm);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 15px; color: var(--ink);
+  outline: none; transition: border-color 0.2s;
+}
+.nik-input:focus { border-color: rgba(13,13,18,0.3); background: white; }
+.nik-input::placeholder { color: var(--muted); }
+
+.search-btn {
+  background: var(--accent);
+  color: white; border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.search-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(232,67,26,0.3); }
+.search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.context-input {
+  width: 100%;
+  background: var(--warm);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--ink);
+  outline: none; transition: border-color 0.2s;
+  resize: none;
+}
+.context-input:focus { border-color: rgba(13,13,18,0.3); background: white; }
+.context-input::placeholder { color: var(--muted); }
+
+.context-label {
+  font-size: 12px; color: var(--muted); font-weight: 500;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── LOADER ── */
+#loader {
+  display: none;
+  max-width: 620px; margin: 0 auto 60px;
+  padding: 40px 32px;
+  text-align: center;
+}
+#loader.visible { display: block; }
+
+.loader-ring {
+  width: 56px; height: 56px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-title {
+  font-family: var(--font-head);
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 6px;
+}
+.loader-sub { font-size: 13px; color: var(--muted); }
+
+.steps-list {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 24px; text-align: left;
+}
+.step-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  background: white; border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  transition: all 0.3s;
+}
+.step-item.active { border-color: var(--accent); background: #fff5f2; }
+.step-item.done   { border-color: #a8d5bc; background: #f0faf4; }
+.step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+}
+.step-item.active .step-num { background: var(--accent); border-color: var(--accent); color: white; }
+.step-item.done .step-num   { background: var(--green); border-color: var(--green); color: white; }
+
+/* ── ERROR ── */
+.error-box {
+  display: none;
+  max-width: 620px; margin: 0 auto 32px;
+  background: #fff5f2; border: 1px solid rgba(232,67,26,0.25);
+  border-radius: 12px; padding: 16px 20px;
+  font-size: 13px; color: var(--accent);
+}
+.error-box.visible { display: block; }
+
+/* ── RESULT ── */
+#result {
+  display: none;
+  max-width: 900px; margin: 0 auto 80px; padding: 0 32px;
+}
+#result.visible { display: block; }
+
+/* PROFILE CARD */
+.profile-card {
+  background: white; border: 1px solid var(--line);
+  border-radius: 18px; padding: 24px 28px;
+  margin-bottom: 24px;
+  display: flex; align-items: flex-start; gap: 20px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), #ff8c5a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+.profile-info { flex: 1; min-width: 200px; }
+.profile-name {
+  font-family: var(--font-head);
+  font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.profile-meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.profile-bio  { font-size: 14px; line-height: 1.5; }
+
+.profile-stats {
+  display: flex; gap: 20px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  flex-wrap: wrap;
+}
+.stat { display: flex; flex-direction: column; }
+.stat-v { font-family: var(--font-head); font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+.stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* INSIGHT CARD */
+.insight-card {
+  background: var(--ink); color: white;
+  border-radius: 18px; padding: 24px 28px;
+  margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.insight-card::before {
+  content: '✦';
+  position: absolute; right: 24px; top: 20px;
+  font-size: 48px; opacity: 0.06;
+}
+.insight-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(255,255,255,0.4);
+  margin-bottom: 12px;
+}
+.insight-text {
+  font-family: var(--font-serif);
+  font-style: italic; font-size: 19px;
+  line-height: 1.5; margin-bottom: 16px;
+}
+.insight-footer {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.interests-tags {
+  display: flex; flex-wrap: wrap; gap: 7px;
+}
+.interest-tag {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 100px; padding: 4px 12px;
+  font-size: 12px; font-weight: 500;
+}
+.confidence-bar {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: rgba(255,255,255,0.4);
+  margin-left: auto;
+}
+.conf-track {
+  width: 60px; height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px; overflow: hidden;
+}
+.conf-fill {
+  height: 100%; background: #6ee8b0;
+  border-radius: 2px; transition: width 0.6s;
+}
+
+/* GIFTS SECTION */
+.gifts-header {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 16px;
+}
+.gifts-title {
+  font-family: var(--font-head);
+  font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+}
+.gifts-count {
+  font-size: 13px; color: var(--muted);
+}
+
+.gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.gift-card {
+  background: white; border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px;
+  cursor: pointer; transition: all 0.2s;
+  position: relative;
+  opacity: 0; transform: translateY(12px);
+  animation: fadeUp 0.4s forwards;
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.gift-card:hover {
+  border-color: rgba(13,13,18,0.2);
+  box-shadow: 0 4px 20px rgba(13,13,18,0.08);
+  transform: translateY(-2px);
+}
+.gift-card:active { transform: translateY(0); }
+
+.gift-emoji-wrap {
+  width: 48px; height: 48px;
+  background: var(--warm); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 14px;
+}
+.gift-name {
+  font-family: var(--font-head);
+  font-size: 15px; font-weight: 700;
+  letter-spacing: -0.3px; margin-bottom: 4px;
+  line-height: 1.3;
+}
+.gift-why  { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.gift-price {
+  font-family: var(--font-head);
+  font-size: 14px; font-weight: 800;
+  color: var(--accent);
+}
+
+.add-to-list {
+  position: absolute; top: 16px; right: 16px;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--warm); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  font-size: 14px;
+}
+.add-to-list:hover { background: var(--ink); color: white; border-color: var(--ink); }
+.add-to-list.added  { background: var(--green); color: white; border-color: var(--green); }
+
+/* SHARE ROW */
+.share-row {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.share-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 10px;
+  border: 1px solid var(--line);
+  background: white; cursor: pointer;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  transition: all 0.2s;
+}
+.share-btn:hover { background: var(--warm); }
+.share-btn.primary {
+  background: var(--ink); color: white; border-color: var(--ink);
+}
+.share-btn.primary:hover { background: #2a2a35; }
+
+/* ── HOW IT WORKS ── */
+.how-section {
+  background: var(--warm);
+  border-top: 1px solid var(--line);
+  padding: 60px 32px;
+  text-align: center;
+}
+.how-title {
+  font-family: var(--font-head);
+  font-size: 28px; font-weight: 900; letter-spacing: -0.8px;
+  margin-bottom: 40px;
+}
+.how-steps {
+  display: flex; justify-content: center; gap: 0;
+  max-width: 700px; margin: 0 auto;
+  position: relative;
+}
+.how-steps::before {
+  content: '';
+  position: absolute; top: 24px; left: 80px; right: 80px;
+  height: 1px; background: var(--line);
+}
+.how-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.how-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: white; border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 18px; font-weight: 900;
+  position: relative; z-index: 1;
+}
+.how-step-title { font-weight: 700; font-size: 14px; }
+.how-step-sub   { font-size: 12px; color: var(--muted); max-width: 120px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--ink); color: white;
+  border-radius: 100px; padding: 12px 24px;
+  font-size: 13px; font-weight: 600;
+  z-index: 200; white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 4px 20px rgba(13,13,18,0.3);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 640px) {
+  header { padding: 16px 20px; }
+  .hero { padding: 0 20px; margin-top: 40px; }
+  .search-card { margin: 0 16px 60px; padding: 20px; }
+  #result { padding: 0 16px; }
+  .how-section { padding: 48px 20px; }
+  .how-steps::before { display: none; }
+  .how-steps { flex-direction: column; gap: 16px; }
+  .how-step { flex-direction: row; text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎁</div>
+    Giftsenda
+  </div>
+  <div class="mode-badge" id="modeBadge">Загрузка...</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">AI · Instagram · TikTok</div>
+  <h1>Подарок, который<br>точно <em>понравится</em></h1>
+  <p class="hero-sub">Вводишь ник в соцсети — система анализирует интересы и предлагает персонализированные подарки</p>
+</div>
+
+<!-- SEARCH -->
+<div class="search-card">
+  <div class="platform-tabs">
+    <button class="tab active" id="tabIG" onclick="setTab('instagram')">
+      📸 Instagram
+    </button>
+    <button class="tab" id="tabTT" onclick="setTab('tiktok')">
+      🎵 TikTok
+    </button>
+  </div>
+
+  <div class="input-row">
+    <input
+      class="nik-input"
+      id="usernameInput"
+      type="text"
+      placeholder="@username получателя"
+      onkeydown="if(event.key==='Enter') startAnalysis()"
+    />
+    <button class="search-btn" id="searchBtn" onclick="startAnalysis()">
+      Найти подарок →
+    </button>
+  </div>
+
+  <div class="context-label">
+    💬 Расскажи подробнее (необязательно)
+  </div>
+  <textarea
+    class="context-input"
+    id="contextInput"
+    rows="2"
+    placeholder="Например: подарок подруге на день рождения, бюджет ~3000 ₽, любит путешествия"
+  ></textarea>
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-title" id="loaderTitle">Анализируем профиль...</div>
+  <div class="loader-sub" id="loaderSub">Это займёт ~30 секунд</div>
+  <div class="steps-list">
+    <div class="step-item" id="step1">
+      <div class="step-num">1</div>
+      <span>Парсим профиль и посты из соцсети</span>
+    </div>
+    <div class="step-item" id="step2">
+      <div class="step-num">2</div>
+      <span>AI анализирует контент и интересы</span>
+    </div>
+    <div class="step-item" id="step3">
+      <div class="step-num">3</div>
+      <span>Подбираем персональные подарки</span>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR -->
+<div class="error-box" id="errorBox"></div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="profile-card" id="profileCard"></div>
+  <div class="insight-card" id="insightCard"></div>
+
+  <div class="gifts-header">
+    <div class="gifts-title">Идеи подарков</div>
+    <div class="gifts-count" id="giftsCount"></div>
+  </div>
+  <div class="gifts-grid" id="giftsGrid"></div>
+
+  <div class="share-row">
+    <button class="share-btn primary" onclick="copyLink()">📋 Скопировать подборку</button>
+    <button class="share-btn" onclick="resetForm()">← Найти ещё</button>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-title">Как это работает</div>
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="how-num">1</div>
+      <div class="how-step-title">Вводишь ник</div>
+      <div class="how-step-sub">Instagram или TikTok получателя</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">2</div>
+      <div class="how-step-title">AI анализирует</div>
+      <div class="how-step-sub">Посты, хэштеги, интересы</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">3</div>
+      <div class="how-step-title">Получаешь список</div>
+      <div class="how-step-sub">Персонализированных подарков</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';  // '' = same origin. Или 'http://localhost:8000' если отдельно
+
+let currentPlatform = 'instagram';
+let addedGifts = new Set();
+
+// ── CHECK HEALTH ──────────────────────────────────────────────────────────────
+(async () => {
+  try {
+    const r  = await fetch(`${API}/api/health`);
+    const d  = await r.json();
+    const el = document.getElementById('modeBadge');
+    if (d.mode === 'live') {
+      el.textContent = '● Live';
+      el.className   = 'mode-badge live';
+    } else {
+      el.textContent = '◎ Mock-режим';
+      el.className   = 'mode-badge mock';
+    }
+  } catch {
+    document.getElementById('modeBadge').textContent = 'Сервер не запущен';
+  }
+})();
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function setTab(platform) {
+  currentPlatform = platform;
+  document.getElementById('tabIG').classList.toggle('active', platform === 'instagram');
+  document.getElementById('tabTT').classList.toggle('active', platform === 'tiktok');
+  document.getElementById('usernameInput').placeholder =
+    platform === 'instagram' ? '@username получателя' : '@tiktok_username';
+}
+
+// ── LOADER STEPS ──────────────────────────────────────────────────────────────
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`step${i}`);
+    if (i < n) { el.classList.add('done'); el.classList.remove('active'); }
+    else if (i === n) { el.classList.add('active'); el.classList.remove('done'); }
+    else { el.classList.remove('active','done'); }
+  }
+}
+
+// ── ANALYSIS ─────────────────────────────────────────────────────────────────
+async function startAnalysis() {
+  const username = document.getElementById('usernameInput').value.trim().replace(/^@/,'');
+  const context  = document.getElementById('contextInput').value.trim();
+  if (!username) { showToast('Введи ник получателя'); return; }
+
+  // Скрыть старое, показать лоадер
+  document.getElementById('result').classList.remove('visible');
+  document.getElementById('errorBox').className = 'error-box';
+  document.getElementById('loader').classList.add('visible');
+  document.getElementById('searchBtn').disabled = true;
+  addedGifts.clear();
+  setStep(1);
+
+  // Прогресс шагов
+  const stepTimers = [
+    setTimeout(() => setStep(2), 6000),
+    setTimeout(() => setStep(3), 14000),
+  ];
+
+  try {
+    const resp = await fetch(`${API}/api/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ platform: currentPlatform, username, context })
+    });
+
+    stepTimers.forEach(clearTimeout);
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.detail || `Ошибка ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    document.getElementById('loader').classList.remove('visible');
+    renderResult(data);
+
+  } catch (e) {
+    stepTimers.forEach(clearTimeout);
+    document.getElementById('loader').classList.remove('visible');
+    const errBox = document.getElementById('errorBox');
+    errBox.textContent = `⚠️ ${e.message}`;
+    errBox.className = 'error-box visible';
+  } finally {
+    document.getElementById('searchBtn').disabled = false;
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderResult(data) {
+  renderProfile(data.profile, data.mode);
+  renderInsight(data);
+  renderGifts(data.gifts);
+  document.getElementById('result').classList.add('visible');
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderProfile(p, mode) {
+  const icon = p.platform === 'tiktok' ? '🎵' : '📸';
+  const followers = p.followers ? fmtNum(p.followers) : '—';
+  const posts = p.posts ? fmtNum(p.posts.length) : '—';
+
+  document.getElementById('profileCard').innerHTML = `
+    <div class="profile-avatar">${icon}</div>
+    <div class="profile-info">
+      <div class="profile-name">@${p.username || ''}</div>
+      <div class="profile-meta">${p.platform === 'tiktok' ? 'TikTok' : 'Instagram'} · ${p.fullName || ''}</div>
+      <div class="profile-bio">${p.bio || 'Биография не указана'}</div>
+      <div class="profile-stats">
+        <div class="stat">
+          <div class="stat-v">${followers}</div>
+          <div class="stat-l">Подписчики</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v">${posts}</div>
+          <div class="stat-l">Постов собрано</div>
+        </div>
+        <div class="stat" style="margin-left:auto">
+          <div class="stat-v" style="font-size:13px;color:var(--muted)">${mode === 'live' ? '🟢 Live-данные' : '🟡 Mock-данные'}</div>
+          <div class="stat-l">${mode === 'live' ? 'Реальный профиль' : 'Тест без API'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderInsight(data) {
+  const confPct = Math.round((data.confidence || 0.7) * 100);
+  const tags = (data.interests || []).map(i =>
+    `<div class="interest-tag">${i}</div>`
+  ).join('');
+
+  document.getElementById('insightCard').innerHTML = `
+    <div class="insight-label">🔍 AI-инсайт</div>
+    <div class="insight-text">${data.insight || data.persona_summary || ''}</div>
+    <div class="insight-footer">
+      <div class="interests-tags">${tags}</div>
+      <div class="confidence-bar">
+        <span>Уверенность ${confPct}%</span>
+        <div class="conf-track">
+          <div class="conf-fill" style="width:${confPct}%"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGifts(gifts) {
+  const grid = document.getElementById('giftsGrid');
+  document.getElementById('giftsCount').textContent = `${gifts.length} идей`;
+  grid.innerHTML = '';
+  gifts.forEach((g, i) => {
+    const card = document.createElement('div');
+    card.className = 'gift-card';
+    card.style.animationDelay = `${i * 60}ms`;
+    card.innerHTML = `
+      <div class="add-to-list" id="add_${i}" onclick="toggleAdd(${i}, '${g.name.replace(/'/g,"\\'")}')">+</div>
+      <div class="gift-emoji-wrap">${g.emoji}</div>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-why">${g.why}</div>
+      <div class="gift-price">${g.price}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function toggleAdd(idx, name) {
+  const btn = document.getElementById(`add_${idx}`);
+  if (addedGifts.has(idx)) {
+    addedGifts.delete(idx);
+    btn.textContent = '+';
+    btn.classList.remove('added');
+  } else {
+    addedGifts.add(idx);
+    btn.textContent = '✓';
+    btn.classList.add('added');
+    showToast(`✅ «${name}» добавлен в список`);
+  }
+}
+
+function resetForm() {
+  document.getElementById('result').classList.remove('visible');
+  document.getElementById('usernameInput').value = '';
+  document.getElementById('contextInput').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyLink() {
+  const user = document.getElementById('usernameInput').value || 'профиль';
+  navigator.clipboard.writeText(window.location.href + `?for=${user}`).catch(() => {});
+  showToast('📋 Ссылка скопирована!');
+}
+
+function fmtNum(n) {
+  if (n >= 1_000_000) return (n/1_000_000).toFixed(1)+'M';
+  if (n >= 1_000)     return (n/1_000).toFixed(0)+'K';
+  return String(n);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ── URL PREFILL ───────────────────────────────────────────────────────────────
+const urlFor = new URLSearchParams(location.search).get('for');
+if (urlFor) document.getElementById('usernameInput').value = urlFor;
+</script>
+</body>
+</html>
